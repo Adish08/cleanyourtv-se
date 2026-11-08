@@ -16,8 +16,8 @@ import android.view.KeyEvent;
  * same press, and the second call restarts the same repeat instead of adding a second one.
  */
 final class VolumeKeys {
-    static final long REPEAT_DELAY_MS = 500;
-    static final long REPEAT_INTERVAL_MS = 60;
+    static final long REPEAT_DELAY_MS = 350;
+    static final long REPEAT_INTERVAL_MS = 40;
 
     /** Created on first use, so the class loads in JVM tests that only call the pure methods. */
     private static Handler handler;
@@ -48,10 +48,11 @@ final class VolumeKeys {
         AudioManager audio = context.getSystemService(AudioManager.class);
         if (audio == null) return true;
         if (handler == null) handler = new Handler(Looper.getMainLooper());
+        audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, direction, AudioManager.FLAG_SHOW_UI);
         step = new Runnable() {
             @Override
             public void run() {
-                audio.adjustVolume(direction, AudioManager.FLAG_SHOW_UI);
+                audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, direction, AudioManager.FLAG_SHOW_UI);
                 handler.postDelayed(this, REPEAT_INTERVAL_MS);
             }
         };

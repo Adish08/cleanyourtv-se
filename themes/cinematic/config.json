@@ -1,13 +1,12 @@
 {
   "dock_apps": [
-    "com.netflix.ninja",
-    "com.google.android.youtube.tv",
-    "com.amazon.amazonvideo.livingroom",
-    "com.disney.disneyplus",
-    "com.wbd.stream",
-    "com.apple.atve.androidtv.appletv"
+    "io.gh.reisxd.tizentube.cobalt",
+    "app.opentv",
+    "com.android.tv",
+    "io.github.maxhayim.sources",
+    "com.lonelycatgames.Xplore"
   ],
-  "columns": 6,
+  "columns": 5,
   "fill_dock": false,
   "app_library": false,
   "tile_menu": true,
@@ -28,5 +27,25 @@
   "app_glow": false,
   "glow_style": "off",
   "focus_overshoot": false,
-  "advanced_effects": true
+  "advanced_effects": true,
+  "settings_key_panel": true,
+  "settings_key_keycodes": [82, 83],
+  "key_filter": true,
+  "consume_volume_keys": true,
+  "boot_to_live_tv": true,
+  "app_keys": [
+    "189:com.android.tv",
+    "192:com.android.tv",
+    "scan:150:com.android.tv",
+    "scan:400:com.android.tv",
+    "scan:580:com.android.tv",
+    "190:io.gh.reisxd.tizentube.cobalt/dev.cobalt.app.MainActivity",
+    "scan:416:io.gh.reisxd.tizentube.cobalt/dev.cobalt.app.MainActivity",
+    "scan:393:io.gh.reisxd.tizentube.cobalt/dev.cobalt.app.MainActivity",
+    "191:app.opentv/app.opentv.MainActivity",
+    "195:app.opentv/app.opentv.MainActivity",
+    "scan:207:app.opentv/app.opentv.MainActivity",
+    "scan:399:app.opentv/app.opentv.MainActivity"
+  ],
+  "live_tv_package": "com.android.tv"
 }

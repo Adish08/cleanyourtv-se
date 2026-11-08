@@ -1,0 +1,117 @@
+package com.gathin.tvhome;
+
+import android.content.Context;
+import android.content.Intent;
+import android.os.Handler;
+import android.os.Looper;
+import android.provider.Settings;
+import android.util.Log;
+import android.view.KeyEvent;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Reads key-down events from WindowManager debug logs when key filtering is off.
+ * This preserves native volume repeat while allowing remote button remapping.
+ */
+public final class LogKeyReader {
+    private static final String TAG = "LogKeyReader";
+    private static final Pattern KEY_PATTERN =
+            Pattern.compile("interceptKeyTi\\s+keyCode=(\\d+)\\s+down=true\\s+repeatCount=0");
+
+    private static LogKeyReader instance;
+    private Thread workerThread;
+    private volatile boolean running = false;
+    private Process logcatProcess;
+
+    private LogKeyReader() {}
+
+    public static synchronized LogKeyReader getInstance() {
+        if (instance == null) {
+            instance = new LogKeyReader();
+        }
+        return instance;
+    }
+
+    public synchronized void start(Context context, Map<Integer, String> appKeys,
+                                   int[] settingsKeycodes, boolean settingsPanel) {
+        stop();
+        running = true;
+        Context appCtx = context.getApplicationContext();
+        workerThread = new Thread(() -> runReader(appCtx, appKeys, settingsKeycodes, settingsPanel), "LogKeyReader");
+        workerThread.setDaemon(true);
+        workerThread.start();
+        Log.i(TAG, "LogKeyReader started for " + (appKeys != null ? appKeys.size() : 0) + " app keys");
+    }
+
+    public synchronized void stop() {
+        running = false;
+        if (logcatProcess != null) {
+            logcatProcess.destroy();
+            logcatProcess = null;
+        }
+        if (workerThread != null) {
+            workerThread.interrupt();
+            workerThread = null;
+        }
+    }
+
+    private void runReader(Context context, Map<Integer, String> appKeys,
+                           int[] settingsKeycodes, boolean settingsPanel) {
+        Handler mainHandler = new Handler(Looper.getMainLooper());
+        Set<Integer> settingsSet = new HashSet<>();
+        if (settingsKeycodes != null) {
+            for (int k : settingsKeycodes) settingsSet.add(k);
+        }
+        settingsSet.add(KeyEvent.KEYCODE_SETTINGS);
+
+        while (running) {
+            try {
+                logcatProcess = new ProcessBuilder("logcat", "-v", "brief", "-T", "1", "-s", "WindowManager:D").start();
+                try (BufferedReader reader = new BufferedReader(new InputStreamReader(logcatProcess.getInputStream()))) {
+                    String line;
+                    while (running && (line = reader.readLine()) != null) {
+                        Matcher m = KEY_PATTERN.matcher(line);
+                        if (m.find()) {
+                            int keyCode = Integer.parseInt(m.group(1));
+                            if (settingsSet.contains(keyCode)) {
+                                mainHandler.post(() -> {
+                                    Intent open = settingsPanel ? new Intent(context, QuickSettingsActivity.class)
+                                            : SystemSettings.intent(context, Settings.ACTION_SETTINGS);
+                                    try {
+                                        context.startActivity(open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                                    } catch (Exception e) {
+                                        Log.w(TAG, "Could not open settings", e);
+                                    }
+                                });
+                            } else if (appKeys != null) {
+                                String target = appKeys.get(keyCode);
+                                if (target != null) {
+                                    Log.i(TAG, "Launching target for keyCode " + keyCode + ": " + target);
+                                    mainHandler.post(() -> RemoteKeys.launch(context, target));
+                                }
+                            }
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                if (running) {
+                    Log.w(TAG, "Logcat reader interrupted or crashed, restarting...", e);
+                }
+            }
+            if (running) {
+                try {
+                    Thread.sleep(1000);
+                } catch (InterruptedException e) {
+                    break;
+                }
+            }
+        }
+    }
+}
