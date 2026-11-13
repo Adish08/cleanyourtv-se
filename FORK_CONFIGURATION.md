@@ -35,6 +35,8 @@ Inspected from the TV's Bluetooth keylayout (`/vendor/usr/keylayout/Vendor_2717_
 
 ```json
 "app_keys": [
+  "3:home",
+  "scan:102:home",
   "189:com.android.tv",
   "192:com.android.tv",
   "scan:150:com.android.tv",

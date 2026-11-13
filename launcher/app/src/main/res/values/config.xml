@@ -232,6 +232,8 @@
          where the firmware hands KEYCODE_GUIDE (172) to the stock launcher and no app ever receives it. Leave empty
          to omit. -->
     <string-array name="app_keys" translatable="false">
+        <item>3:home</item>
+        <item>scan:102:home</item>
         <item>189:com.android.tv</item>
         <item>192:com.android.tv</item>
         <item>scan:150:com.android.tv</item>

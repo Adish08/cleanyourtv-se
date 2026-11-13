@@ -80,7 +80,19 @@ public final class LogKeyReader {
                         Matcher m = KEY_PATTERN.matcher(line);
                         if (m.find()) {
                             int keyCode = Integer.parseInt(m.group(1));
-                            if (settingsSet.contains(keyCode)) {
+                            if (keyCode == KeyEvent.KEYCODE_HOME || keyCode == KeyEvent.KEYCODE_ALL_APPS) {
+                                mainHandler.post(() -> {
+                                    Intent home = new Intent(Intent.ACTION_MAIN)
+                                            .addCategory(Intent.CATEGORY_HOME)
+                                            .setPackage(context.getPackageName())
+                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+                                    try {
+                                        context.startActivity(home);
+                                    } catch (Exception e) {
+                                        Log.w(TAG, "Could not open home", e);
+                                    }
+                                });
+                            } else if (settingsSet.contains(keyCode)) {
                                 mainHandler.post(() -> {
                                     Intent open = settingsPanel ? new Intent(context, QuickSettingsActivity.class)
                                             : SystemSettings.intent(context, Settings.ACTION_SETTINGS);

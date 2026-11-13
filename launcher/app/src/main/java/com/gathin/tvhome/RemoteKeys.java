@@ -360,7 +360,18 @@ final class RemoteKeys {
         if (!isAction(target)) return false;
         int global = globalAction(target, Build.VERSION.SDK_INT);
         if (global != 0) {
-            if (ctx instanceof AccessibilityService) ((AccessibilityService) ctx).performGlobalAction(global);
+            if (ctx instanceof AccessibilityService) {
+                ((AccessibilityService) ctx).performGlobalAction(global);
+                return true;
+            }
+            if ("home".equals(target)) {
+                Intent home = new Intent(Intent.ACTION_MAIN)
+                        .addCategory(Intent.CATEGORY_HOME)
+                        .setPackage(ctx.getPackageName())
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+                start(ctx, home);
+                return true;
+            }
             return true;
         }
         switch (target) {

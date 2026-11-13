@@ -34,6 +34,8 @@
   "consume_volume_keys": true,
   "boot_to_live_tv": true,
   "app_keys": [
+    "3:home",
+    "scan:102:home",
     "189:com.android.tv",
     "192:com.android.tv",
     "scan:150:com.android.tv",
