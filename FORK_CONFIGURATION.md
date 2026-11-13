@@ -118,6 +118,10 @@ File: [`themes/cinematic/config.json`](themes/cinematic/config.json)
      - Channel URI: `content://android.media.tv/passthrough/com.droidlogic.tvinput/.services.Hdmi3InputService/HW7`
 4. **Capacity Stats** (`com.lionlev.tv.capacity`):
    - Real-time RAM and internal storage utilization dashboard.
+5. **Prism YouTube Music** (`com.prism.music`):
+   - Open-source, ad-free YouTube Music client with Android TV Leanback UI and background playback support.
+6. **Cafe & Hotel Lounge IPTV Playlist** (`/sdcard/cafe_lounge.m3u`):
+   - Curated commercial-free M3U playlist of 24/7 instrumental, piano, violin, flute, and hotel lounge streams for background playback in OpenTV.
 
 ---
 
