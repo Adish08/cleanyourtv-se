@@ -42,9 +42,9 @@ Inspected from the TV's Bluetooth keylayout (`/vendor/usr/keylayout/Vendor_2717_
   "scan:150:com.android.tv",
   "scan:400:com.android.tv",
   "scan:580:com.android.tv",
-  "190:io.gh.reisxd.tizentube.cobalt/dev.cobalt.app.MainActivity",
-  "scan:416:io.gh.reisxd.tizentube.cobalt/dev.cobalt.app.MainActivity",
-  "scan:393:io.gh.reisxd.tizentube.cobalt/dev.cobalt.app.MainActivity",
+  "190:org.smarttube.stable",
+  "scan:416:org.smarttube.stable",
+  "scan:393:org.smarttube.stable",
   "191:app.opentv/app.opentv.MainActivity",
   "195:app.opentv/app.opentv.MainActivity",
   "scan:207:app.opentv/app.opentv.MainActivity",
@@ -118,9 +118,11 @@ File: [`themes/cinematic/config.json`](themes/cinematic/config.json)
      - Channel URI: `content://android.media.tv/passthrough/com.droidlogic.tvinput/.services.Hdmi3InputService/HW7`
 4. **Capacity Stats** (`com.lionlev.tv.capacity`):
    - Real-time RAM and internal storage utilization dashboard.
-5. **Prism YouTube Music** (`com.prism.music`):
-   - Open-source, ad-free YouTube Music client with Android TV Leanback UI and background playback support.
-6. **Cafe & Hotel Lounge IPTV Playlist** (`/sdcard/cafe_lounge.m3u`):
+5. **SmartTube** (`org.smarttube.stable`):
+   - Ad-free YouTube & YouTube Music client for Android TV with customizable background playback and "ignore audio focus loss" capability.
+6. **Prism YouTube Music** (`com.prism.music`):
+   - Open-source, ad-free YouTube Music client with Android TV Leanback UI.
+7. **Cafe & Hotel Lounge IPTV Playlist** (`/sdcard/cafe_lounge.m3u`):
    - Curated commercial-free M3U playlist of 24/7 instrumental, piano, violin, flute, and hotel lounge streams for background playback in OpenTV.
 
 ---

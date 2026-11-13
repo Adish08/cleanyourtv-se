@@ -1,6 +1,6 @@
 {
   "dock_apps": [
-    "io.gh.reisxd.tizentube.cobalt",
+    "org.smarttube.stable",
     "app.opentv",
     "com.android.tv",
     "io.github.maxhayim.sources",
@@ -41,9 +41,9 @@
     "scan:150:com.android.tv",
     "scan:400:com.android.tv",
     "scan:580:com.android.tv",
-    "190:io.gh.reisxd.tizentube.cobalt/dev.cobalt.app.MainActivity",
-    "scan:416:io.gh.reisxd.tizentube.cobalt/dev.cobalt.app.MainActivity",
-    "scan:393:io.gh.reisxd.tizentube.cobalt/dev.cobalt.app.MainActivity",
+    "190:org.smarttube.stable",
+    "scan:416:org.smarttube.stable",
+    "scan:393:org.smarttube.stable",
     "191:app.opentv/app.opentv.MainActivity",
     "195:app.opentv/app.opentv.MainActivity",
     "scan:207:app.opentv/app.opentv.MainActivity",

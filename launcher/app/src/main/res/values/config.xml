@@ -17,7 +17,7 @@
 
     <!-- Apps pinned to the dock row at the bottom, in this order. Missing apps are skipped. -->
     <string-array name="dock_apps">
-        <item>io.gh.reisxd.tizentube.cobalt</item>
+        <item>org.smarttube.stable</item>
         <item>app.opentv</item>
         <item>com.android.tv</item>
         <item>io.github.maxhayim.sources</item>
@@ -239,9 +239,9 @@
         <item>scan:150:com.android.tv</item>
         <item>scan:400:com.android.tv</item>
         <item>scan:580:com.android.tv</item>
-        <item>190:io.gh.reisxd.tizentube.cobalt/dev.cobalt.app.MainActivity</item>
-        <item>scan:416:io.gh.reisxd.tizentube.cobalt/dev.cobalt.app.MainActivity</item>
-        <item>scan:393:io.gh.reisxd.tizentube.cobalt/dev.cobalt.app.MainActivity</item>
+        <item>190:org.smarttube.stable</item>
+        <item>scan:416:org.smarttube.stable</item>
+        <item>scan:393:org.smarttube.stable</item>
         <item>191:app.opentv/app.opentv.MainActivity</item>
         <item>195:app.opentv/app.opentv.MainActivity</item>
         <item>scan:207:app.opentv/app.opentv.MainActivity</item>
