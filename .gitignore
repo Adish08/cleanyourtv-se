@@ -1,5 +1,7 @@
 tools/venv
 tools/adbkey/
+# this TV's address, so the scripts' defaults stay out of the tree
+tv-host.txt
 __pycache__/
 launcher/.gradle/
 launcher/build/
