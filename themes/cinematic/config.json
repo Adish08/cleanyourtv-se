@@ -33,7 +33,8 @@
   "key_filter": false,
   "consume_volume_keys": false,
   "power_long_press_menu": true,
-  "boot_to_live_tv": true,
+  "boot_to_live_tv": false,
+  "open_on_start_choice": true,
   "app_keys": [
     "3:home",
     "189:com.android.tv",

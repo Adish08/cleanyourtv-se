@@ -23,7 +23,7 @@ documents the exact state so it can be rebuilt or undone. Everything is **disabl
 | **Key helper** | Optional per set | `HomeKeyService` starts `LogKeyReader` for custom keycode mappings without filtering physical keys |
 | **Theme & Dock** | Default minimal theme (4 columns, solid band) | **Cinematic** (5 columns, glass dock, 5 apps, glow off) |
 | **Dock Apps** | Generic preloads | SmartTube, OpenTV, Live TV, Sources, Xplore |
-| **Boot Behavior** | Standard boot | Live TV (`com.android.tv`) once per boot (`boot_to_live_tv`) |
+| **Boot Behavior** | Standard boot | `BOOT_COMPLETED` opens **Morning Music**: daily instrumental in SmartTube, then Live TV (`com.android.tv`) with music in background; Open on start is a first-Home fallback |
 | **Add-ons Installed** | None by default | `Sources` (`io.github.maxhayim.sources`), `Capacity Stats` (`com.lionlev.tv.capacity`) |
 | **Ad-blocking** | Control D Free DNS **Ads & Tracking** (`p2.freedns.controld.com`) via Android Private DNS | Same; restore leaves Private DNS unchanged |
 | **PatchWall Autoplay** | `set_auto_play = 1` | `set_auto_play = 0` |
@@ -160,7 +160,8 @@ powershell -ExecutionPolicy Bypass -File tools\theme.ps1 -TvHost <tv ip> themes\
   "key_filter": false,
   "consume_volume_keys": false,
   "power_long_press_menu": true,
-  "boot_to_live_tv": true,
+  "boot_to_live_tv": false,
+  "open_on_start_choice": true,
   "app_keys": ["…see section 2…"],
   "live_tv_package": "com.android.tv"
 }
@@ -197,9 +198,43 @@ biggest remaining saving; ask before doing it, because it is a family feature.
 6. **X-plore** (`com.lonelycatgames.Xplore`): file manager, docked.
 7. **Cafe & Lounge IPTV playlist** (`cafe_lounge.m3u`): curated instrumental / lounge streams for OpenTV,
    uploaded from `work/` with `tools/upload_playlist.py`.
+8. **Morning Music** (`com.local.morningmusic`): small sideloaded helper built from the gitignored
+   `work/morning-music/`; not part of `launcher/`. It starts on `BOOT_COMPLETED`, runs once per cold
+   boot, and is also picked in **Launcher settings → Open on start** as a first-Home fallback.
 
-Kodi, Prism and the "Open on wake" add-on are **not** installed on this set, so `boot_to_live_tv` opens
-Live TV rather than a specific HDMI 3 URI.
+Kodi, Prism and the "Open on wake" add-on are **not** installed on this set.
+`boot_to_live_tv` is off; the helper does the Live TV handover itself instead.
+
+### Morning Music helper
+
+`com.android.tv` is both the DVR app on the Mi button and the target of the helper's Live TV handover.
+The helper has `ACCESS_NETWORK_STATE` and `RECEIVE_BOOT_COMPLETED`; SmartTube does the streaming.
+
+Routine inside the playlist window (default 05:00–11:00):
+
+1. `BOOT_COMPLETED` launches **Morning Music** directly (this TV boots straight into Live TV, not Home);
+   Open on start is a first-Home fallback, and a second normal start in the same boot just finishes.
+2. Waits for validated Wi-Fi and a sane clock; if either fails, opens `com.android.tv` instead.
+3. Picks today's single long video from
+   `/sdcard/Android/data/com.local.morningmusic/files/playlist.txt`, sets music volume to 25, and opens
+   the URL in SmartTube with `ACTION_VIEW`.
+4. With `auto_live_tv=1`, waits for `AudioManager.isMusicActive()` (up to 45 s), waits 3 s, then opens
+   `com.android.tv`; SmartTube keeps playing in the background. With `auto_live_tv=0`, the owner presses
+   the Mi button instead.
+5. A one-shot 60 s watchdog checks audio and retries the next playlist link up to `retries` times if the
+   video never started; after the last failure it opens `com.android.tv`.
+6. Everything is logged to `files/morning.log`, keeping entries from the last 7 days.
+
+This TV boots straight into Live TV (`com.android.tv`), so the `BOOT_COMPLETED` receiver starts the
+routine by itself; the launcher's Open on start picker stays as a first-Home fallback, and the helper
+ignores a second normal start in the same boot.
+
+Playlist header options: `window=05:00-11:00`, `volume=25`, `retries=3`, `auto_live_tv=1`,
+`auto_live_tv_wait=45`, `auto_live_tv_delay=3`. One `https://www.youtube.com/watch?v=ID` per line;
+playlist/Mix links and lines with `list=` are rejected.
+
+Undo: Launcher settings → Open on start → **Off**, `adb uninstall com.local.morningmusic` (only the
+helper we installed; this removes the boot receiver), then restore the theme's `boot_to_live_tv: true`.
 
 ---
 
