@@ -2,7 +2,7 @@
 
 **Status:** implemented and tested on the TV on 2026-12-17. Helper source is in the gitignored
 `work/morning-music/` (release APK 17,908 B). The deployed real playlist has the owner's 40 single-video
-YouTube links with `window=05:00-11:00`, `volume=12`, `retries=3`, `auto_live_tv=1`,
+YouTube links with `window=00:00-00:00` (all day), `volume=12`, `retries=3`, `auto_live_tv=1`,
 `auto_live_tv_wait=45`, `auto_live_tv_delay=3`.
 **Written:** 2026-11-15. **Updated:** 2026-12-17.
 **Owner's TV:** Xiaomi Mi TV 4A Pro, `MiTV-AXSO0`, `dangal`, Android TV 9 (SDK 28), Amlogic, 1 GB RAM.
@@ -76,8 +76,9 @@ wall switch on
   -> owner switches the TV off
 ```
 
-Outside the morning window (default **05:00-11:00**) the helper logs `outside window`, opens
-`com.android.tv` and finishes, so an evening power-on is unchanged.
+With a restricted `window=` (the parser default is **05:00-11:00**) the helper logs `outside window`, opens
+`com.android.tv` and finishes. The deployed playlist uses `window=00:00-00:00` (equal start and end mean
+all day), so every boot runs the routine.
 
 ---
 
@@ -147,7 +148,7 @@ there and reads that.
 Format:
 
 ```text
-# window=05:00-11:00
+# window=00:00-00:00
 # volume=12
 # retries=3
 # auto_live_tv=1
@@ -362,7 +363,7 @@ Screenshots: `tools/tv.py --screenshot shots/NN-name.png` (needs `TV_HOST=<tv ip
 |---|---|---|
 | 1 | Release build | **Pass**: 17,908 B APK with the updated 40-link playlist and `volume=12` bundled |
 | 2 | `am start -n com.local.morningmusic/.StartActivity --ez force true` | **Pass**: logged `start window=05:00-11:00 volume=12 links=40 auto_live_tv=1 attempt=1` -> `net ok` -> `play 5/40` -> `audio=yes` -> `handover live_tv`; AudioService logged `setStreamVolume(STREAM_MUSIC index:12)` from the helper; resumed `com.android.tv`, SmartTube still playing |
-| 3 | Cold boot inside the window (temporary `window=00:00-23:59`, earlier six-link test) | **Pass**: at boot `BOOT_COMPLETED` started helper; `net ok 172ms`; `play 3/6`; `audio=yes` after ~37 s; `handover live_tv` 3 s later; watchdog `audio=yes`; resumed `com.android.tv`; SmartTube still state=3 |
+| 3 | Cold boot with deployed all-day playlist (afternoon, `window=00:00-00:00`) | **Pass**: `BOOT_COMPLETED` started helper; `start window=00:00-00:00 volume=12 links=40`; `net ok 215ms`; `play 5/40`; `audio=yes` after ~34 s; `handover live_tv` 3 s later; resumed `com.android.tv`; AudioService logged `setStreamVolume(STREAM_MUSIC index:12)`; SmartTube audio still active |
 | 4 | Press Home after boot | **Pass**: Open on start called helper, logged `already ran this boot`, Home stayed, SmartTube audio continued |
 | 5 | Earlier real playlist outside window (`window=05:00-11:00`, afternoon boot, six-link test) | **Pass**: logged `start window=05:00-11:00 volume=25 links=6 auto_live_tv=1 attempt=1` then `outside window`; resumed `com.android.tv`; SmartTube state=1 not playing |
 | 6 | Disabled package count after setup | **Pass**: still 45 disabled packages |
@@ -373,7 +374,7 @@ Screenshots: `tools/tv.py --screenshot shots/NN-name.png` (needs `TV_HOST=<tv ip
 | 11 | Different video on a second day | Expected from deterministic daily rotation; only one day tested |
 | 12 | Physical long-press Power menu | Not tested with the real remote (deployment/reboot verified service only) |
 
-Restore the real playlist (`window=05:00-11:00`) after any temporary test window, and delete the
+Restore the real playlist (`window=00:00-00:00`) after any temporary test window, and delete the
 temporary test playlist.
 
 ### Close ADB (required at the end of the session)

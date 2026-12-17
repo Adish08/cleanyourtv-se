@@ -210,7 +210,8 @@ Kodi, Prism and the "Open on wake" add-on are **not** installed on this set.
 `com.android.tv` is both the DVR app on the Mi button and the target of the helper's Live TV handover.
 The helper has `ACCESS_NETWORK_STATE` and `RECEIVE_BOOT_COMPLETED`; SmartTube does the streaming.
 
-Routine inside the playlist window (default 05:00–11:00):
+Routine on every boot (deployed playlist uses `window=00:00-00:00`, all day; an omitted `window=`
+defaults to 05:00–11:00):
 
 1. `BOOT_COMPLETED` launches **Morning Music** directly (this TV boots straight into Live TV, not Home);
    Open on start is a first-Home fallback, and a second normal start in the same boot just finishes.
@@ -229,7 +230,8 @@ This TV boots straight into Live TV (`com.android.tv`), so the `BOOT_COMPLETED` 
 routine by itself; the launcher's Open on start picker stays as a first-Home fallback, and the helper
 ignores a second normal start in the same boot.
 
-Playlist header options: `window=05:00-11:00`, `volume=12`, `retries=3`, `auto_live_tv=1`,
+Playlist header options: `window=00:00-00:00` (equal start and end mean all day),
+`volume=12`, `retries=3`, `auto_live_tv=1`,
 `auto_live_tv_wait=45`, `auto_live_tv_delay=3`. One `https://www.youtube.com/watch?v=ID` per line;
 playlist/Mix links and lines with `list=` are rejected.
 
