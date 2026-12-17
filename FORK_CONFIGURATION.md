@@ -216,7 +216,7 @@ Routine inside the playlist window (default 05:00–11:00):
    Open on start is a first-Home fallback, and a second normal start in the same boot just finishes.
 2. Waits for validated Wi-Fi and a sane clock; if either fails, opens `com.android.tv` instead.
 3. Picks today's single long video from
-   `/sdcard/Android/data/com.local.morningmusic/files/playlist.txt`, sets music volume to 25, and opens
+   `/sdcard/Android/data/com.local.morningmusic/files/playlist.txt`, sets music volume to 12, and opens
    the URL in SmartTube with `ACTION_VIEW`.
 4. With `auto_live_tv=1`, waits for `AudioManager.isMusicActive()` (up to 45 s), waits 3 s, then opens
    `com.android.tv`; SmartTube keeps playing in the background. With `auto_live_tv=0`, the owner presses
@@ -229,7 +229,7 @@ This TV boots straight into Live TV (`com.android.tv`), so the `BOOT_COMPLETED` 
 routine by itself; the launcher's Open on start picker stays as a first-Home fallback, and the helper
 ignores a second normal start in the same boot.
 
-Playlist header options: `window=05:00-11:00`, `volume=25`, `retries=3`, `auto_live_tv=1`,
+Playlist header options: `window=05:00-11:00`, `volume=12`, `retries=3`, `auto_live_tv=1`,
 `auto_live_tv_wait=45`, `auto_live_tv_delay=3`. One `https://www.youtube.com/watch?v=ID` per line;
 playlist/Mix links and lines with `list=` are rejected.
 
