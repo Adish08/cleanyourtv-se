@@ -1,7 +1,9 @@
 # Morning music on boot — implementation plan and record
 
 **Status:** implemented and tested on the TV on 2026-12-17. Helper source is in the gitignored
-`work/morning-music/` (release APK 17,552 B).
+`work/morning-music/` (release APK 17,900 B). The deployed real playlist has the owner's 40 single-video
+YouTube links with `window=05:00-11:00`, `volume=25`, `retries=3`, `auto_live_tv=1`,
+`auto_live_tv_wait=45`, `auto_live_tv_delay=3`.
 **Written:** 2026-11-15. **Updated:** 2026-12-17.
 **Owner's TV:** Xiaomi Mi TV 4A Pro, `MiTV-AXSO0`, `dangal`, Android TV 9 (SDK 28), Amlogic, 1 GB RAM.
 
@@ -90,7 +92,7 @@ Outside the morning window (default **05:00-11:00**) the helper logs `outside wi
 | Label | `Morning Music` |
 | Language | Java, plain `android.app.Activity`, no AndroidX, no dependencies |
 | SDK | `minSdk 26`, `targetSdk 28`, `compileSdk 34` |
-| Size | 17,552 B release APK with the debug signing key |
+| Size | 17,900 B release APK with the debug signing key |
 | Trigger | `BOOT_COMPLETED` receiver, plus optional first-Home Open on start fallback; same-boot duplicate is ignored |
 | Permissions | `ACCESS_NETWORK_STATE` and `RECEIVE_BOOT_COMPLETED` |
 | No | `INTERNET`, foreground service, wake locks, network access of its own |
@@ -317,7 +319,7 @@ The helper is a separate app under `work/`, not part of `launcher/`.
 # Gradle wrapper and gradlew.bat copied from launcher/, local.properties with sdk.dir.
 cd work\morning-music
 .\gradlew.bat --no-daemon assembleRelease
-# app\build\outputs\apk\release\app-release.apk  (17,552 bytes)
+# app\build\outputs\apk\release\app-release.apk  (17,900 bytes)
 ```
 
 Keep `minifyEnabled false` so a stack trace is readable if something fails.
@@ -356,11 +358,11 @@ Screenshots: `tools/tv.py --screenshot shots/NN-name.png` (needs `TV_HOST=<tv ip
 
 | # | Test | Result on 2026-12-17 |
 |---|---|---|
-| 1 | Release build | **Pass**: 17,552 B APK |
-| 2 | `am start -n com.local.morningmusic/.StartActivity --ez force true` | **Pass**: logged `start` -> `net ok` -> `play 3/6` -> `audio=yes` -> `handover live_tv`; resumed `com.android.tv`, SmartTube state=3 playing |
-| 3 | Cold boot inside the window (temporary `window=00:00-23:59`) | **Pass**: at boot `BOOT_COMPLETED` started helper; `net ok 172ms`; `play 3/6`; `audio=yes` after ~37 s; `handover live_tv` 3 s later; watchdog `audio=yes`; resumed `com.android.tv`; SmartTube still state=3 |
+| 1 | Release build | **Pass**: 17,900 B APK with the 40-link playlist bundled |
+| 2 | `am start -n com.local.morningmusic/.StartActivity --ez force true` | **Pass**: logged `start window=05:00-11:00 volume=25 links=40 auto_live_tv=1 attempt=1` -> `net ok` -> `play 31/40` -> `audio=yes` -> `handover live_tv`; resumed `com.android.tv`, SmartTube state=3 playing |
+| 3 | Cold boot inside the window (temporary `window=00:00-23:59`, earlier six-link test) | **Pass**: at boot `BOOT_COMPLETED` started helper; `net ok 172ms`; `play 3/6`; `audio=yes` after ~37 s; `handover live_tv` 3 s later; watchdog `audio=yes`; resumed `com.android.tv`; SmartTube still state=3 |
 | 4 | Press Home after boot | **Pass**: Open on start called helper, logged `already ran this boot`, Home stayed, SmartTube audio continued |
-| 5 | Real playlist outside window (`window=05:00-11:00`, afternoon boot) | **Pass**: logged `start window=05:00-11:00 volume=25 links=6 auto_live_tv=1 attempt=1` then `outside window`; resumed `com.android.tv`; SmartTube state=1 not playing |
+| 5 | Earlier real playlist outside window (`window=05:00-11:00`, afternoon boot, six-link test) | **Pass**: logged `start window=05:00-11:00 volume=25 links=6 auto_live_tv=1 attempt=1` then `outside window`; resumed `com.android.tv`; SmartTube state=1 not playing |
 | 6 | Disabled package count after setup | **Pass**: still 45 disabled packages |
 | 7 | Wi-Fi off, cold boot | Not tested in this run; code logs `net timeout` and opens DVR |
 | 8 | Dead video ID first | Not tested in this run; code retries next link via watchdog |
@@ -429,7 +431,7 @@ on screen — no boot loop, no black screen.
 
 ## 12. Definition of done
 
-- [x] `work/morning-music/` builds a release APK under 100 KB (17,552 B).
+- [x] `work/morning-music/` builds a release APK under 100 KB (17,900 B).
 - [x] Cold boot inside the window plays the daily video and auto-hands over to `com.android.tv`
       while SmartTube audio continues, verified with `morning.log` and `dumpsys`.
 - [x] Boot outside the window opens `com.android.tv`, no music.
