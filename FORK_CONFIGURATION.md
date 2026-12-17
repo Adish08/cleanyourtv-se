@@ -19,15 +19,15 @@ documents the exact state so it can be rebuilt or undone. Everything is **disabl
 | **"Netflix" Button** | Stock Netflix (disabled here) | **SmartTube** (`org.smarttube.stable`) |
 | **"Prime Video" Button** | Stock Prime Video (disabled here) | **OpenTV** (`app.opentv`) |
 | **"Menu" Button** | Stock menu / notifications | Tile menu on Home (Quick Settings needs a small code change; see section 2) |
-| **Volume hold** | Launcher-managed repeat | `consume_volume_keys: true`; the helper repeats held Volume Up/Down keys |
-| **Key helper** | Optional per set | **One** accessibility service (`InputKeyService`, the only one that can filter keys), no `logcat` reader |
+| **Volume hold** | Android native repeat | `HomeKeyService` plus `LogKeyReader`; no key-filter service, preserving the TV's native held-volume behavior |
+| **Key helper** | Optional per set | `HomeKeyService` starts `LogKeyReader` for custom keycode mappings without filtering physical keys |
 | **Theme & Dock** | Default minimal theme (4 columns, solid band) | **Cinematic** (5 columns, glass dock, 5 apps, glow off) |
 | **Dock Apps** | Generic preloads | SmartTube, OpenTV, Live TV, Sources, Xplore |
 | **Boot Behavior** | Standard boot | Live TV (`com.android.tv`) once per boot (`boot_to_live_tv`) |
 | **Add-ons Installed** | None by default | `Sources` (`io.github.maxhayim.sources`), `Capacity Stats` (`com.lionlev.tv.capacity`) |
-| **Ad-blocking** | Control D Free DNS **Ads & Tracking** (`p2.freedns.controld.com`) via Android Private DNS |
+| **Ad-blocking** | Control D Free DNS **Ads & Tracking** (`p2.freedns.controld.com`) via Android Private DNS | Same; restore leaves Private DNS unchanged |
 | **PatchWall Autoplay** | `set_auto_play = 1` | `set_auto_play = 0` |
-| **Debloat State** | Example text files | **44** vendor, telemetry and streaming packages disabled |
+| **Debloat State** | Example text files | TV reports **45** disabled packages; the checked-in restore profile includes the additional Assistant package seen disabled on this set |
 | **Display cost** | Basic motion | Advanced effects, glow, wallpaper rotation and 32-bit wallpaper decode are **off** for 1 GB |
 
 ---
@@ -64,8 +64,9 @@ fresh install).
 | **Menu** | `KEYCODE_MENU` (82) | Tile menu on Home (see the caveat below) |
 | **Back / D-pad / OK / Volume** | framework keys | untouched, except held Volume |
 
-All four were verified on the set: `ActivityManager: START ... from uid 10076` (the launcher) shows
-`com.android.tv/.TvActivity`, `org.smarttube.stable/...SplashActivity` and `app.opentv/.MainActivity`.
+The app targets were verified on the set: `ActivityManager: START ... from uid 10076` (the launcher) shows
+`com.android.tv/.TvActivity`, `org.smarttube.stable/...SplashActivity` and `app.opentv/.MainActivity`. The
+keycode mappings still need a physical-remote check after switching back to `LogKeyReader`.
 
 ### Why a helper is needed, and which one
 
@@ -74,25 +75,18 @@ The stock firmware routes the Mi/Netflix/Prime buttons as **global keys** to
 `com.mitv.tvhome.atv` (PatchWall), `com.netflix.ninja`, `com.amazon.amazonvideo.livingroom` and
 `in.startv.hotstar`. That package is disabled here, so it cannot be used to reach SmartTube or OpenTV.
 
-**`InputKeyService` is the helper that works**, and it is the only one that can: its metadata
-(`res/xml/input_key_service.xml`) sets `flagRequestFilterKeyEvents` and `canRequestFilterKeyEvents`, so
-`dumpsys accessibility` reports `capabilities=8`.
+`InputKeyService` can receive key events because its metadata (`res/xml/input_key_service.xml`) requests
+`flagRequestFilterKeyEvents` and `canRequestFilterKeyEvents`, but enabling that filter on this TV also disrupts
+native held-volume repeat.
 
-`HomeKeyService` looks like the obvious choice but cannot do it: `res/xml/home_key_service.xml` declares no
-filter flags, so the system never calls `onKeyEvent` on it (`capabilities=0`). Enabling only that service
-leaves every `app_keys` entry dead — which is exactly the state this fork was in, and why Mi appeared to
-work (the framework's own `KEYCODE_TV` routing) while Netflix and Prime did nothing.
+`HomeKeyService` does not request key filtering (`capabilities=0`), so its `onKeyEvent` is not called for ordinary
+remote keys. Instead, it starts `LogKeyReader`, which watches WindowManager's keycode log and launches configured
+keycode mappings. This is the selected compromise for this Android 9 set: custom app buttons without changing the
+volume keys' native route. The reader does not handle scancode-only entries.
 
-- `key_filter` is `true`: without filtering the service passes keys through and `app_keys` do nothing.
-- The fork used to carry a custom `LogKeyReader` that ran a continuous `logcat` process. It was removed:
-  it duplicated this service, cost a background process plus log parsing on a 1 GB set, and its pattern
-  missed keys when the firmware changed the log line.
-- On this Mi TV 4A Pro (AXSO0/dangal, Android 9), the physical Xiaomi RC produces a long Volume Up DOWN
-  (about 0.64 s in the recorded trace), then UP, but stock handling changed volume by only one step. The
-  `consume_volume_keys` helper had been enabled but still used a hard-coded `STREAM_MUSIC` adjustment; the
-  television's active output is on a vendor-specific device index, so that was likely the wrong route. It now
-  uses `adjustSuggestedStreamVolume` to follow Android/vendor routing and repeats while the key is held. The
-  fork theme opts in; confirm both physical volume keys on this set after install.
+- **Working volume configuration:** `key_filter` is `false` and `consume_volume_keys` is `false`; only `HomeKeyService` is enabled. On this Android 9 set, any accessibility key-filter service suppressed native held-volume repeat, and simulating volume through `VolumeKeys` was not reliable. Keep the volume keys on Android's native path.
+- `HomeKeyService` starts `LogKeyReader`, which reads WindowManager's key-down log without requesting key filtering. It restores the custom keycode/settings handling while preserving native volume repeat. `InputKeyService` must stay disabled on this set: it requests filtering and breaks held volume. The log reader's mappings are keycode based; it does not interpret scancode-only entries.
+- `consume_volume_keys` remains available for other firmware where a filtered tap is doubled, but is off for this Mi TV 4A Pro. Do not opt this set into the custom repeat path without a successful physical-remote test.
 
 **Caveat — `settings_key_panel`.** The Menu → Quick Settings panel is applied by `HomeKeyService`, which
 receives no keys, so on this set Menu only opens the per-tile menu while Home is in front. Making it open
@@ -105,13 +99,12 @@ of the per-tile menu (an input filter consumes the key before the launcher sees 
 .\build_and_install_tv.ps1 -TvHost <tv ip>     # or put the address in tv-host.txt
 ```
 
-The wrapper runs `launcher\build-and-install.ps1` with `-InputKeyService -RestoreKeyServices`, so the
-filtering helper is enabled and keeps `WRITE_SECURE_SETTINGS`. That grant is what lets
-`restore_key_services` put the helper back after Android force-stops the launcher. An install **without**
-`-RestoreKeyServices` revokes it. To enable the helper by hand:
+The wrapper runs `launcher\build-and-install.ps1` with `-HomeKeyService -RestoreKeyServices`, so the log reader
+runs without filtering and the helper is restored after a force stop. An install **without**
+`-RestoreKeyServices` revokes the secure-settings grant. To enable it by hand:
 
 ```text
-settings put secure enabled_accessibility_services com.gathin.tvhome/.InputKeyService
+settings put secure enabled_accessibility_services com.gathin.tvhome/.HomeKeyService
 settings put secure accessibility_enabled 1
 pm grant com.gathin.tvhome android.permission.WRITE_SECURE_SETTINGS
 ```
@@ -164,8 +157,9 @@ powershell -ExecutionPolicy Bypass -File tools\theme.ps1 -TvHost <tv ip> themes\
   "advanced_effects": false,
   "settings_key_panel": true,
   "settings_key_keycodes": [82, 83],
-  "key_filter": true,
+  "key_filter": false,
   "consume_volume_keys": false,
+  "power_long_press_menu": true,
   "boot_to_live_tv": true,
   "app_keys": ["…see section 2…"],
   "live_tv_package": "com.android.tv"
@@ -209,12 +203,14 @@ Live TV rather than a specific HDMI 3 URI.
 
 ---
 
-## 5. Debloat Profile (44 Packages Disabled)
+## 5. Debloat Profile (45 Packages Currently Disabled)
 
-All packages were disabled with `pm disable-user --user 0`; none were uninstalled and no core Android
-package was touched. The source lists were `work/batch1_telemetry_ads.txt`,
-`work/batch2_services_cast.txt`, `work/batch3_preloads_streaming.txt` and `work/debloat_additional.txt`
-(local, gitignored). `restore_tv.ps1` / `restore_tv.sh` re-enable exactly this list.
+A live `pm list packages -d --user 0` check reported 45 disabled packages on this TV. The local applied
+lists in `work/` account for 39 unique entries; the restore scripts also cover the stock launcher and
+preloads, while `com.google.android.katniss` was disabled on the TV but was not present in the saved applied
+lists. Its original state is not recoverable from the current checkout. All changes here use
+`pm disable-user --user 0`; nothing was uninstalled and no core Android package was touched. The restore
+scripts re-enable their documented set and preserve other accessibility services.
 
 ```text
 # Stock launchers / setup
@@ -272,7 +268,7 @@ Notes:
 
 - `com.google.android.tvlauncher` is disabled only after CleanYourTV is installed and confirmed as Home.
 - `com.xiaomi.android.tvsetup.partnercustomizer` also holds the stock global-key receiver; with it off the
-  remote's Mi/Netflix/Prime keys must be handled by `InputKeyService` (section 2).
+  remote's Mi/Netflix/Prime keycodes are mapped by `LogKeyReader` (section 2); scancode-only mappings require separate physical verification.
 - On Google TV firmware, check `dumpsys wifi | grep -o 'cname=[^ ]*'` **before** disabling
   `setupwraith`: if it owns the saved Wi-Fi network, disabling it drops the TV off Wi-Fi and ADB. This set
   is Android TV 9 and stayed online.
@@ -301,9 +297,9 @@ $env:TV_HOST = '<tv ip>'          # per session
 .\build_and_install_tv.ps1                     # uses $env:TV_HOST or tv-host.txt
 .\build_and_install_tv.ps1 -TvHost <tv ip>     # explicit
 ```
-This builds `com.gathin.tvhome`, installs it, confirms it owns Home, enables `InputKeyService` (the helper
-that can filter keys) and keeps `WRITE_SECURE_SETTINGS`. It never disables the stock launcher until the new
-Home is verified.
+This builds `com.gathin.tvhome`, installs it, confirms it owns Home, enables `HomeKeyService` (which starts
+`LogKeyReader` without filtering keys), pushes the Cinematic theme and removes any old `InputKeyService` binding.
+That keeps volume on Android's native path. It never disables the stock launcher until the new Home is verified.
 
 ### Push the theme / keybindings
 ```powershell
@@ -314,9 +310,11 @@ powershell -ExecutionPolicy Bypass -File tools\theme.ps1 -TvHost <tv ip> themes\
 ```powershell
 .\restore_tv.ps1            # or: sh restore_tv.sh
 ```
-Re-enables all 44 packages, turns the key helper off (otherwise Home keeps going to this launcher), gives
-Home back to `com.google.android.tvlauncher`, and restores `set_auto_play = 1`, opportunistic Private DNS
-and no DNS hostname. Reboot once afterwards.
+Re-enables the 45 packages in the restore script, removes this launcher's `HomeKeyService` entry
+from the accessibility-service list, gives Home back to `com.google.android.tvlauncher`, and sets
+`set_auto_play = 1`. Private DNS is left unchanged. The script cannot recover the original state of
+`com.google.android.katniss`, which was disabled but absent from the saved applied lists. Reboot once and
+confirm the Home handoff.
 
 ### If a firmware update undoes the cleanup
 Use the upstream drift checker with a list, then `--fix`, or re-apply the lists in `work/` and run

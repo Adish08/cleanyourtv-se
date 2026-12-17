@@ -7,12 +7,13 @@ import android.os.Looper;
 import android.view.KeyEvent;
 
 /**
- * consume_volume_keys: a key-filtering service can prevent Android/vendor volume repeat from reaching the
- * audio policy. When enabled, swallow Volume Up/Down and reproduce the TV's suggested-stream adjustment here,
- * including a repeat while the physical key is down. Use the suggested stream rather than hard-coding MUSIC:
- * TV firmware may route its volume buttons to a vendor-selected stream or output device.
+ * consume_volume_keys: some firmware (TCL G03, Android 11, #1100) applies a volume key before the key
+ * services' filter and again when the service hands it back, so one tap moved two steps. The services swallow
+ * Volume Up/Down instead, which leaves the firmware's first step; a swallowed key gets no auto-repeat, so a held
+ * one is repeated here, from the same delay and at about the rate Android uses.
  *
- * State is process-wide so two bound key services cannot start duplicate repeat loops.
+ * The state is per process, not per service: with HomeKeyService and InputKeyService both bound, each sees the
+ * same press, and the second call restarts the same repeat instead of adding a second one.
  */
 final class VolumeKeys {
     static final long REPEAT_DELAY_MS = 350;
@@ -21,9 +22,6 @@ final class VolumeKeys {
     /** Created on first use, so the class loads in JVM tests that only call the pure methods. */
     private static Handler handler;
     private static Runnable step;
-    private static AudioManager audioManager;
-    private static int activeDirection;
-    private static long activeDownTime = -1;
 
     private VolumeKeys() {
     }
@@ -35,53 +33,36 @@ final class VolumeKeys {
         return 0;
     }
 
-    /** Swallows a volume key and repeats it while held; any other key is left alone. */
+    /** Whether this event starts or ends a press; a repeated down event changes nothing. */
+    static boolean changesPress(int action, int repeatCount) {
+        return action != KeyEvent.ACTION_DOWN || repeatCount == 0;
+    }
+
+    /** Swallows a volume key (true) and repeats it while held; any other key is left alone (false). */
     static boolean handle(Context context, KeyEvent event) {
         int direction = direction(event.getKeyCode());
         if (direction == 0) return false;
-        if (event.getAction() == KeyEvent.ACTION_DOWN) {
-            if (event.getRepeatCount() == 0 && activeDirection == direction
-                    && samePress(event)) return true;
-            if (event.getRepeatCount() == 0 || activeDirection != direction) {
-                stop();
-                AudioManager audio = context.getSystemService(AudioManager.class);
-                if (audio == null) return true;
-                audioManager = audio;
-                activeDirection = direction;
-                activeDownTime = event.getDownTime();
-                adjust(audio, direction);
-                if (handler == null) handler = new Handler(Looper.getMainLooper());
-                step = new Runnable() {
-                    @Override
-                    public void run() {
-                        if (audioManager != audio || activeDirection != direction) return;
-                        adjust(audio, direction);
-                        handler.postDelayed(this, REPEAT_INTERVAL_MS);
-                    }
-                };
-                handler.postDelayed(step, REPEAT_DELAY_MS);
+        if (!changesPress(event.getAction(), event.getRepeatCount())) return true;
+        stop();
+        if (event.getAction() != KeyEvent.ACTION_DOWN) return true;
+        AudioManager audio = context.getSystemService(AudioManager.class);
+        if (audio == null) return true;
+        if (handler == null) handler = new Handler(Looper.getMainLooper());
+        audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, direction, AudioManager.FLAG_SHOW_UI);
+        step = new Runnable() {
+            @Override
+            public void run() {
+                audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, direction, AudioManager.FLAG_SHOW_UI);
+                handler.postDelayed(this, REPEAT_INTERVAL_MS);
             }
-        } else if (event.getAction() == KeyEvent.ACTION_UP && activeDirection == direction) {
-            stop();
-        }
+        };
+        handler.postDelayed(step, REPEAT_DELAY_MS);
         return true;
-    }
-
-    private static boolean samePress(KeyEvent event) {
-        return activeDownTime == event.getDownTime();
-    }
-
-    private static void adjust(AudioManager audio, int direction) {
-        audio.adjustSuggestedStreamVolume(direction, AudioManager.USE_DEFAULT_STREAM_TYPE,
-                AudioManager.FLAG_SHOW_UI | AudioManager.FLAG_VIBRATE);
     }
 
     /** Ends a repeat in progress, e.g. when the service goes away while a key is held. */
     static void stop() {
         if (handler != null && step != null) handler.removeCallbacks(step);
         step = null;
-        activeDirection = 0;
-        activeDownTime = -1;
-        audioManager = null;
     }
 }

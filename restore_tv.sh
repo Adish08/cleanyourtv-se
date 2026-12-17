@@ -3,8 +3,8 @@
 # Usage: sh restore_tv.sh [tv ip]      (or TV_HOST=<tv ip> sh restore_tv.sh)
 #        Put the address (one line) in tv-host.txt, which is gitignored, to use it by default.
 #
-# Undoes the 44 packages this fork disables, turns off the key helper (otherwise HomeKeyService
-# would keep sending Home back to this launcher), and gives Home to the stock launcher again.
+# Re-enables the 45 packages currently disabled on this TV, removes this launcher's key helper
+# without clearing unrelated accessibility services, and gives Home back to the stock launcher.
 # The new launcher stays installed but is no longer Home, so it can be restored later.
 set -eu
 
@@ -21,10 +21,23 @@ adb connect "$SERIAL" >/dev/null
 
 shell() { adb -s "$SERIAL" shell "$@"; }
 
-# 1. Key helper off first: while it filters keys, a Home press would still open this launcher.
-echo 'Turning off the launcher key helper...'
-shell settings delete secure enabled_accessibility_services >/dev/null
-shell settings put secure accessibility_enabled 0 >/dev/null
+# 1. Remove only this launcher's helper, preserving any unrelated accessibility services.
+echo 'Removing this launcher key helper...'
+component='com.gathin.tvhome/.InputKeyService'
+current_services="$(shell settings get secure enabled_accessibility_services | tr -d '\r')"
+remaining_services=''
+old_ifs=$IFS
+IFS=:
+for service in $current_services; do
+    [ -z "$service" ] || [ "$service" = 'null' ] || [ "$service" = "$component" ] && continue
+    if [ -n "$remaining_services" ]; then remaining_services="$remaining_services:$service"; else remaining_services="$service"; fi
+done
+IFS=$old_ifs
+if [ -z "$remaining_services" ]; then
+    shell settings delete secure enabled_accessibility_services >/dev/null
+else
+    shell settings put secure enabled_accessibility_services "$remaining_services" >/dev/null
+fi
 
 # 2. Every package this fork disabled (pm list packages -d on the TV, 44 in total).
 packages='
@@ -72,6 +85,7 @@ com.android.smspush
 com.android.printspooler
 com.google.android.marvin.talkback
 sk.mimac.slideshow
+com.google.android.katniss
 '
 
 echo "$packages" | while read -r pkg; do
@@ -85,9 +99,7 @@ echo 'Restoring the stock launcher as Home...'
 shell pm enable --user 0 com.google.android.tvlauncher >/dev/null
 shell cmd package set-home-activity --user 0 com.google.android.tvlauncher/.MainActivity >/dev/null
 
-# 4. Globals this fork changed.
+# 4. This fork's documented boot setting; leave Private DNS unchanged because it may be owner-managed.
 shell settings put global set_auto_play 1 >/dev/null
-shell settings put global private_dns_mode opportunistic >/dev/null
-shell settings delete global private_dns_specifier >/dev/null
 
-echo 'Restore complete. Reboot the TV once to be sure the stock Home and remote buttons are back.'
+echo 'Restore commands sent. Reboot the TV once to confirm stock Home and remote buttons are back.'

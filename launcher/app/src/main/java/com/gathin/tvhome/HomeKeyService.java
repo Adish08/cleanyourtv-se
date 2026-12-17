@@ -137,6 +137,7 @@ public class HomeKeyService extends AccessibilityService {
 
     @Override
     public void onDestroy() {
+        LogKeyReader.getInstance().stop();
         if (running == this) running = null;
         RemoteKeys.release(this);
         stopWaitingForUnlock();
@@ -231,6 +232,8 @@ public class HomeKeyService extends AccessibilityService {
         armStandbyExit();
         holdAppKeys = RemoteKeys.parseHoldAppKeys(config.appKeys);
         holdAppScancodes = RemoteKeys.parseHoldAppScancodes(config.appKeys);
+        LogKeyReader.getInstance().start(this, appKeys, settingsKeycodes, settingsPanel,
+                config.powerLongPressMenu);
         // gamepad_passthrough, off by default. Only with key_filter on: off, the service never filters keys.
         if (config.gamepadPassthrough && config.keyFilter && gamepads == null) {
             gamepads = new GamepadPassthrough(this);

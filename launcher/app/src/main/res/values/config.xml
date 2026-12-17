@@ -139,10 +139,10 @@
          remote that reports a joystick does not count. A theme can set it ("gamepad_passthrough"). -->
     <bool name="gamepad_passthrough">false</bool>
 
-    <!-- With key_filter on, swallow volume keys and simulate their repeat: fixes key-filtering firmware that loses
-         long presses, such as TCL Google TV on Android 12. Otherwise a swallowed volume key advances just once.
-         Leave it off when a tap is duplicated by firmware; a theme can set it ("consume_volume_keys"). -->
-    <bool name="consume_volume_keys">true</bool>
+    <!-- Leave volume keys on Android's native path by default. consume_volume_keys is for firmware where filtered
+         volume keys double a tap; it is not a workaround for lost native key repeat. A theme can opt in only after
+         testing the custom repeat on that TV. -->
+    <bool name="consume_volume_keys">false</bool>
 
     <!-- true: Channel Up/Down do nothing while Home is in front. Unhandled, they open the TV's Live TV app (Sony
          BRAVIA, Android 9: com.sony.dtv.tvx), which is a stray press on a set nobody watches broadcast on. Inside any
@@ -269,6 +269,12 @@
          key_filter, so held keys such as Volume Up/Down stop repeating (confirmed on that Philips; single presses
          still step). A theme's config.json can set it too. Off by default. -->
     <bool name="home_long_press_home">false</bool>
+
+    <!-- A held Power press opens Android's power menu (Power off / Restart) when the firmware's own long-press menu
+         was part of a disabled launcher. Needs HomeKeyService running; it reads the key from the WindowManager
+         key log like LogKeyReader, without filtering keys, so held volume repeat is untouched. Off by default;
+         a theme can set "power_long_press_menu": true. -->
+    <bool name="power_long_press_menu">false</bool>
 
     <!-- Show the Solar Hijri (Shamsi) date used in Iran and Afghanistan, e.g. "27 Mehr 1405", above the
          Gregorian date. -->
