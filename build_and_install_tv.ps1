@@ -4,9 +4,9 @@
 #        $env:TV_HOST = '<tv ip>'; .\build_and_install_tv.ps1
 #        or put the address (one line) in tv-host.txt, which is gitignored.
 #
-# HomeKeyService starts LogKeyReader, which maps the configured app/settings buttons from WindowManager logs
-# without filtering keys. That leaves physical volume keys on Android's native path, including held repeat.
-# Do not enable InputKeyService here: its filter suppresses native volume repeat on this Mi TV 4A Pro.
+# HomeKeyService filters app/settings buttons and uses volume_pauses_filter (GamepadPassthrough) to pause
+# filtering for 4 s on volume changes so held volume repeats natively.
+# Do not enable InputKeyService here: HomeKeyService handles app_keys, settings_key_panel, and power_long_press_menu.
 # -RestoreKeyServices keeps WRITE_SECURE_SETTINGS, which puts the helper back after the install's force
 # stop (and after any force stop of the launcher).
 param(
@@ -28,7 +28,7 @@ powershell -ExecutionPolicy Bypass -File launcher\build-and-install.ps1 `
     -TvHost $TvHost -HomeKeyService -RestoreKeyServices
 if ($LASTEXITCODE -ne 0) { throw 'launcher install failed' }
 
-# Apply the fork theme's per-TV settings too: key_filter=false keeps Android's native held-volume repeat.
+# Apply the fork theme's per-TV settings too: key_filter=true + volume_pauses_filter=true keeps native held-volume repeat.
 powershell -ExecutionPolicy Bypass -File tools\theme.ps1 -TvHost $TvHost themes\cinematic
 if ($LASTEXITCODE -ne 0) { throw 'launcher installed, but the cinematic theme could not be applied' }
 
