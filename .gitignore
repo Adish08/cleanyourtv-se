@@ -23,3 +23,21 @@ bench-results/
 *.aab
 launcher/hs_err_pid*.log
 launcher/replay_pid*.log
+
+# Morning Music helper build outputs and local SDK path
+morning-music/.gradle/
+morning-music/build/
+morning-music/app/build/
+morning-music/local.properties
+morning-music/hs_err_pid*.log
+morning-music/replay_pid*.log
+
+# Python, IDE, and OS files not required on GitHub
+*.pyc
+*.pyo
+.pytest_cache/
+.idea/
+.vscode/
+*.iml
+Thumbs.db
+desktop.ini
