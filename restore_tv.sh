@@ -39,7 +39,7 @@ else
     shell settings put secure enabled_accessibility_services "$remaining_services" >/dev/null
 fi
 
-# 2. Every package this fork disabled (pm list packages -d on the TV, 44 in total).
+# 2. Every package this fork disabled (pm list packages -d on the TV, 45 in total).
 packages='
 com.google.android.tvlauncher
 com.xiaomi.android.tvsetup.partnercustomizer

@@ -234,13 +234,13 @@
         <item>3:home</item>
         <item>189:com.android.tv</item>
         <item>190:org.smarttube.stable</item>
-        <item>191:app.opentv/app.opentv.MainActivity</item>
+        <item>191:flix.com.vision/.activities.SplashScreenActivity</item>
         <item>scan:150:com.android.tv</item>
         <item>scan:580:com.android.tv</item>
         <item>scan:416:org.smarttube.stable</item>
         <item>scan:393:org.smarttube.stable</item>
-        <item>scan:207:app.opentv/app.opentv.MainActivity</item>
-        <item>scan:399:app.opentv/app.opentv.MainActivity</item>
+        <item>scan:207:flix.com.vision/.activities.SplashScreenActivity</item>
+        <item>scan:399:flix.com.vision/.activities.SplashScreenActivity</item>
     </string-array>
 
     <!-- Package of the stock launcher, for TVs whose firmware turns it back on after it was disabled. XGIMI's

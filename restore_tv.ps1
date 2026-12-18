@@ -38,8 +38,8 @@ if ($remainingServices.Count -eq 0) {
     Shell "settings put secure enabled_accessibility_services $($remainingServices -join ':')" | Out-Null
 }
 
-# 2. Every package this fork disabled (pm list packages -d on the TV, 44 in total).
-#    Kept in the same order as FORK_CONFIGURATION.md.
+# 2. Every package this fork disabled (pm list packages -d on the TV, 45 in total).
+#    Grouped by Stock launchers / setup, Xiaomi / PatchWall bloat, and preloaded apps.
 $packages = @(
     # Stock launchers / setup
     'com.google.android.tvlauncher'

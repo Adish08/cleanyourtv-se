@@ -39,13 +39,13 @@
     "3:home",
     "189:com.android.tv",
     "190:org.smarttube.stable",
-    "191:app.opentv/app.opentv.MainActivity",
+    "191:flix.com.vision/.activities.SplashScreenActivity",
     "scan:150:com.android.tv",
     "scan:580:com.android.tv",
     "scan:416:org.smarttube.stable",
     "scan:393:org.smarttube.stable",
-    "scan:207:app.opentv/app.opentv.MainActivity",
-    "scan:399:app.opentv/app.opentv.MainActivity"
+    "scan:207:flix.com.vision/.activities.SplashScreenActivity",
+    "scan:399:flix.com.vision/.activities.SplashScreenActivity"
   ],
   "live_tv_package": "com.android.tv"
 }
