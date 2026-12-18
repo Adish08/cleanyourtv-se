@@ -12,6 +12,13 @@ to them for the detail.
 | Clean up a TV: debloat it, install the launcher, push a theme | Read [PROMPT.md](PROMPT.md) and follow it exactly, on the real TV. Use the tools in `tools/` and the launcher in `launcher/` rather than writing new ones; the only file you need to change is `launcher/app/src/main/res/values/config.xml`, or a theme's `config.json`, for this TV. Do not edit the repo's docs, tests or other code, and do not open issues or pull requests unless the person asks you to. |
 | Change this repo: a TV list, a fix, a translation, a theme, docs | Skip the next section and read on from [Repo map](#repo-map). |
 
+### This fork: Xiaomi Mi TV 4A Pro (`MiTV-AXSO0` / `dangal`, Android 9, 1 GB)
+
+- **Branches:** `main` (current TV setup with Morning Music) and `simple-launcher` (pre-Morning Music).
+- **Install & restore:** `build_and_install_tv.ps1` (enables `HomeKeyService` + `RestoreKeyServices`, pushes `themes/cinematic/config.json`, removes `InputKeyService`); `restore_tv.ps1` / `restore_tv.sh` re-enable the 45 disabled packages and restore stock Home.
+- **Launcher & keys:** `themes/cinematic/config.json` and `config.xml` set `key_filter=true`, `volume_pauses_filter=true`, `power_long_press_menu=true` (600 ms Power hold in `HomeKeyService`), `boot_to_live_tv=false`, `open_on_start_choice=true`, `settings_key_panel=true`, and `app_keys` (`Mi` → `com.android.tv`, `Netflix` → `org.smarttube.stable`, `Prime` → `flix.com.vision`).
+- **Morning Music (`morning-music/`):** Standalone `com.local.morningmusic` helper (`morning-music/playlist.txt`: `window=00:00-00:00`, `volume=12`, 40 links, auto-handover to `com.android.tv`); see `morning-music/README.md`.
+
 ### Cleaning a TV: the rules that are not negotiable
 
 [PROMPT.md](PROMPT.md) is the procedure. Its safety rules, in brief:
@@ -126,16 +133,16 @@ use it and ends with the check to run.
 
 | Check | Command or rule |
 |---|---|
-| Tests, as CI runs them | `tools/venv/bin/python -m unittest discover -s tests -v` after `python3 -m venv tools/venv` and `tools/venv/bin/pip install -r tools/requirements.txt`. On `main`, CI sets `CLEANYOURTV_STRICT=1`, and its "README tables" job checks that the TV tables and counts are what `tools/gen_tables.py` writes. On Windows the suites that drive `tools/*.sh` report as skipped: they need a POSIX shell, and CI runs them. |
-| Launcher, if you touched `launcher/` | JDK 17, Android SDK platform 34, build-tools 34.0.0. In `launcher/`: `./gradlew --no-daemon testReleaseUnitTest lintRelease assembleRelease`. Lint must stay at zero errors. |
-| APK size gate | `launcher/app/build/outputs/apk/release/app-release.apk` must be under 655,360 B (640 KB). Linux: `stat -c %s`, macOS: `stat -f %z`. |
-| README rows | A new list adds only its folder, with a `tv.json`: the TV tables, the brand grid and the counts are generated after merging, so leave them alone. A theme has its row in `themes/README.md`; an add-on in `addons/README.md`. |
-| One topic per PR | A TV list never rides inside a launcher feature PR. A device's list plus small fixes for that same device can be one PR. |
-| Tested on | Say which TV, Android version and firmware you tested on, in the PR template's "Tested on" line. |
-| Real TV | Launcher changes are verified on a real TV, not only the emulator: `tools/tv.py --screenshot shots/after.png DPAD_DOWN`. D-pad from every edge (Up, Down, Left, Right). A button handled by an accessibility helper needs a press on the real remote, and a force-stop of the launcher switches the helpers off (`docs/TROUBLESHOOTING.md`). |
-| Screenshots | Every visual change has a screenshot from the TV in the PR description. |
-| Performance | A performance claim shows `tools/bench.py` before and after, plus trace numbers. For any other launcher change the regression check in [`docs/workflows/perf-ab.md`](docs/workflows/perf-ab.md) is optional but welcome. |
-| Stray files | No files that nothing links to: screenshots belong in the PR description, not the tree. |
+| Tests, as CI runs them | `tools/venv/bin/python -m unittest discover -s tests -v` after `python3 -m venv tools/venv` and `tools/venv/bin/pip install -r tools/requirements.txt` (with `CLEANYOURTV_STRICT=1` on `main` and `tools/gen_tables.py` for README tables). On Windows, `tools/*.sh` tests skip. |
+| Launcher, if you touched `launcher/` | JDK 17, Android SDK platform 34, build-tools 34.0.0. In `launcher/`: `./gradlew --no-daemon testReleaseUnitTest lintRelease assembleRelease` (zero lint errors). |
+| APK size gate | `launcher/app/build/outputs/apk/release/app-release.apk` must be under 655,360 B (640 KB). |
+| README rows | A new list adds only its folder with `tv.json` (tables/counts are generated). Themes go in `themes/README.md`; add-ons in `addons/README.md`. |
+| One topic per PR | Keep TV lists separate from launcher feature PRs. |
+| Tested on | Name the TV, Android version and firmware in the PR template. |
+| Real TV | Verify launcher changes on a real TV (`tools/tv.py --screenshot shots/after.png DPAD_DOWN`), D-pad from every edge, and real remote presses for accessibility helpers (`docs/TROUBLESHOOTING.md`). |
+| Screenshots | Include a TV screenshot in the PR description for visual changes. |
+| Performance | Show `tools/bench.py` and trace numbers for performance claims ([`docs/workflows/perf-ab.md`](docs/workflows/perf-ab.md)). |
+| Stray files | No unlinked files; put screenshots in the PR description, not the tree. |
 
 ## Hard rules
 
@@ -169,15 +176,8 @@ Never do these in a PR:
 
 ## Commit and PR style
 
-- Titles are `area: what changed`, in plain words, with the issue in parentheses when there is one:
-  `examples: add Epson LS800 laser projector (Askey HA90, Amlogic), Android TV 14`,
-  `docs: an HDMI row opens any app that claims the channel MIME type (#805)`,
-  `Launcher: show_inputs_pill, to hide the Inputs pill`. The area is the folder or file the change is in:
-  `examples`, `Launcher`, `docs`, `tools`, `tests`, `themes`, `addons`, `SHOWCASE`, `README`, `Press`.
-- The body is one or two sentences on what changed and the TV it was tried on, then the template's checklist.
-  `Fixes #N` or `Closes #N` when it resolves an issue.
-- One topic per PR. Small is fine. Be kind in reviews.
-- Contributions are released under the repo's MIT licence.
+- Titles: `area: what changed` (e.g. `examples`, `Launcher`, `docs`, `tools`, `tests`, `themes`, `addons`, `SHOWCASE`, `README`, `Press`), with issue number if applicable.
+- Body: 1–2 sentences on what changed and the TV tested on, plus the PR checklist (`Fixes #N` / `Closes #N`). MIT licence.
 
 ## Where to ask
 
