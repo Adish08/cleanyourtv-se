@@ -29,8 +29,8 @@ This repository is configured and maintained for a **Xiaomi Mi TV 4A Pro** (Andr
    - In **Launcher settings → Open on start**, pick **Morning Music** as a first-Home fallback.
    - Turn off USB/Network/Wireless debugging and verify with `tools/adb-closed.py <tv ip>`.
 
-> [!NOTE]
-> Local TV IP addresses (`tv-host.txt`), device dumps (`backup/`), screenshots (`shots/`), working scripts/playlists (`work/`), and build outputs are gitignored. Always close Network/ADB debugging and verify with `tools/adb-closed.py <tv ip>` when finished.
+   ---
+  
 
 <p align="center">
   <a href="https://github.com/Gathin23/cleanyourtv/stargazers"><img src="https://img.shields.io/github/stars/Gathin23/cleanyourtv?style=flat&cacheSeconds=1800&color=cfffcf&labelColor=15181e" alt="Stars"></a>
