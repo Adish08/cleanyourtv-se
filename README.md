@@ -2,9 +2,22 @@
   <a href="https://cleanyour.tv"><img src="https://raw.githubusercontent.com/Gathin23/cleanyourtv/main/docs/banner.png" alt="CleanYourTV. Your TV, minus the ads. Strip the bloatware from any Android TV or Google TV over Wi-Fi and replace the ad-filled home screen with a clean launcher that looks like an Apple TV. No root, no cable, nothing uninstalled, and a one-line restore." width="800"></a>
 </p>
 
-<p align="center">
-  Read in: <a href="README.he.md" lang="he" dir="rtl">עברית</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">正體中文</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.ja.md">日本語</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt-BR.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.de.md">Deutsch</a> · <a href="README.uk.md">Українська</a> · <a href="README.tr.md">Türkçe</a>
-</p>
+## Mi TV 4A Pro (`MiTV-AXSO0` / `dangal`) Configuration
+
+This repository is configured and maintained for a **Xiaomi Mi TV 4A Pro** (Android TV 9 / SDK 28, 1 GB RAM) on top of [CleanYourTV](https://github.com/Gathin23/cleanyourtv).
+
+- **`main` branch (current):** Full production TV setup — customized launcher, Cinematic theme, remote keybindings, restore scripts, and the [`morning-music/`](morning-music/) cold-boot audio helper.
+- **`simple-launcher` branch:** Launcher-only TV setup prior to adding Morning Music.
+
+| Component | Purpose | Location |
+| :--- | :--- | :--- |
+| **Build & Install** | Builds `com.gathin.tvhome`, enables `HomeKeyService` (`LogKeyReader`), pushes the Cinematic theme, and keeps native volume hold | [`build_and_install_tv.ps1`](build_and_install_tv.ps1) |
+| **Restore Scripts** | Re-enables the 45 disabled packages, removes the launcher's key helper, and restores stock Home | [`restore_tv.ps1`](restore_tv.ps1), [`restore_tv.sh`](restore_tv.sh) |
+| **Theme & Keybindings** | 5-column glass dock (`SmartTube`, `OpenTV`, `Live TV`, `Sources`, `X-plore`), long-press Power menu, and `Mi` / `Netflix` / `Prime Video` button mappings | [`themes/cinematic/config.json`](themes/cinematic/config.json), [`launcher/app/src/main/res/values/config.xml`](launcher/app/src/main/res/values/config.xml) |
+| **Morning Music Helper** | Cold-boot helper (`com.local.morningmusic`) that plays one daily SmartTube video and hands over to Live TV (`com.android.tv`) | [`morning-music/`](morning-music/) |
+
+> [!NOTE]
+> Local TV IP addresses (`tv-host.txt`), device dumps (`backup/`), screenshots (`shots/`), working scripts/playlists (`work/`), and build outputs are gitignored. Always close Network/ADB debugging and verify with `tools/adb-closed.py <tv ip>` when finished.
 
 <p align="center">
   <a href="https://github.com/Gathin23/cleanyourtv/stargazers"><img src="https://img.shields.io/github/stars/Gathin23/cleanyourtv?style=flat&cacheSeconds=1800&color=cfffcf&labelColor=15181e" alt="Stars"></a>
