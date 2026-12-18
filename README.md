@@ -16,6 +16,19 @@ This repository is configured and maintained for a **Xiaomi Mi TV 4A Pro** (Andr
 | **Theme & Keybindings** | 5-column glass dock (`SmartTube`, `OpenTV`, `Live TV`, `Sources`, `X-plore`), long-press Power menu, and `Mi` / `Netflix` / `Prime Video` button mappings | [`themes/cinematic/config.json`](themes/cinematic/config.json), [`launcher/app/src/main/res/values/config.xml`](launcher/app/src/main/res/values/config.xml) |
 | **Morning Music Helper** | Cold-boot helper (`com.local.morningmusic`) that plays one daily SmartTube video and hands over to Live TV (`com.android.tv`) | [`morning-music/`](morning-music/) |
 
+### Restoring After a TV Factory Reset
+
+1. **Debloat the 45 packages:** Extract the package list from [`restore_tv.ps1`](restore_tv.ps1) (or [`restore_tv.sh`](restore_tv.sh)) and apply it with `tools/disable.ps1` / `tools/disable.sh` after installing the launcher.
+2. **Reinstall third-party apps (not stored in git):**
+   - **SmartTube** (`org.smarttube.stable`) — enable **Background audio** in SmartTube settings so Morning Music keeps playing after switching to Live TV.
+   - **FlixVision** (`flix.com.vision`), **OpenTV** (`app.opentv`), **X-plore** (`com.lonelycatgames.Xplore`), and **TizenTube Cobalt** (`io.gh.reisxd.tizentube.cobalt`, if used).
+   - Build and install the in-repo add-ons [`addons/sources/`](addons/sources/) and [`addons/capacity-stats/`](addons/capacity-stats/) plus [`morning-music/`](morning-music/).
+3. **Re-apply TV-level settings:**
+   - Run `settings put global set_auto_play 0` over ADB.
+   - Set Android Private DNS if used (e.g., Control D).
+   - In **Launcher settings → Open on start**, pick **Morning Music** as a first-Home fallback.
+   - Turn off USB/Network/Wireless debugging and verify with `tools/adb-closed.py <tv ip>`.
+
 > [!NOTE]
 > Local TV IP addresses (`tv-host.txt`), device dumps (`backup/`), screenshots (`shots/`), working scripts/playlists (`work/`), and build outputs are gitignored. Always close Network/ADB debugging and verify with `tools/adb-closed.py <tv ip>` when finished.
 
