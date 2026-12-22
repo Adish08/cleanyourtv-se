@@ -17,7 +17,7 @@ to them for the detail.
 - **Branches:** `main` (current TV setup with Morning Music) and `simple-launcher` (pre-Morning Music).
 - **Install & restore:** `build_and_install_tv.ps1` (enables `HomeKeyService` + `RestoreKeyServices`, pushes `themes/cinematic/config.json`, removes `InputKeyService`); `restore_tv.ps1` / `restore_tv.sh` re-enable the 45 disabled packages and restore stock Home.
 - **Launcher & keys:** `themes/cinematic/config.json` and `config.xml` set `key_filter=true`, `volume_pauses_filter=true`, `power_long_press_menu=true` (600 ms Power hold in `HomeKeyService`), `boot_to_live_tv=false`, `open_on_start_choice=true`, `settings_key_panel=true`, and `app_keys` (`Mi` → `com.android.tv`, `Netflix` → `org.smarttube.stable`, `Prime` → `flix.com.vision`).
-- **Morning Music (`morning-music/`):** Standalone `com.local.morningmusic` helper (`morning-music/playlist.txt`: `window=00:00-00:00`, `volume=12`, 40 links, auto-handover to `com.android.tv`); see `morning-music/README.md`.
+- **Morning Music (`morning-music/`):** Standalone `com.local.morningmusic` helper (`morning-music/playlist.txt`: `window=00:00-00:00`, `volume=10`, 40 links, auto-handover to `com.android.tv`); see `morning-music/README.md`.
 
 ### Cleaning a TV: the rules that are not negotiable
 

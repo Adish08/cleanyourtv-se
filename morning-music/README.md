@@ -17,7 +17,7 @@ Edit [`playlist.txt`](playlist.txt) using single-video URLs (`https://www.youtub
 
 ```text
 # window=00:00-00:00
-# volume=12
+# volume=10
 # retries=3
 # auto_live_tv=1
 # auto_live_tv_wait=45
